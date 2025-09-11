@@ -1,43 +1,57 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View, Button, FlatList } from 'react-native';
+import { StyleSheet, View, Alert, Button } from 'react-native';
+import ReadingList from './components/readings/readingList/ReadingList';
+import ReadingInput from './components/readings/readingInput/ReadingInput';
 
 const App = () => {
   const [textEntered, setTextEntered] = useState('');
   const [readings, setReadings] = useState([]);
+  const [showModal, setShowModal] = useState(false);
 
   const handleChangeText = (text) => {
     setTextEntered(text)
   }
+
+  const handleShowModal = () => {
+    setShowModal(true)
+  }
+
+  const handleHideModal = () => {
+    setShowModal(false)
+  }
+
   const handleAddReading = () => {
+    if (!textEntered.length) {
+      Alert.alert("La lectura no puede ser vacía")
+      return;
+    }
+
     setReadings((prevReadings) => [
       {
-        id: prevReadings.length + 1,
+        id: `${textEntered}${Math.random()}`,
         text: textEntered
       },
       ...prevReadings])
     setTextEntered('')
+    setShowModal(false);
+  }
+
+  const handleDeleteReading = (id) => {
+    setReadings(prevReadings => prevReadings.filter(pr => pr.id !== id));
   }
 
   return (
     <View style={styles.container}>
-      <View style={styles.inputContainer}>
-        <TextInput
-          value={textEntered}
-          onChangeText={handleChangeText}
-          style={styles.textInput}
-          placeholder='Ingrese título de libro...' />
-        <View style={styles.buttonInput}>
-          <Button
-            color="orange"
-            title='Agregar lectura'
-            onPress={handleAddReading} />
-        </View>
-      </View>
-      <FlatList
-        data={readings}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) =>
-          <Text style={styles.readingItem}>{item.text}</Text>} />
+      <Button title='Mostrar modal' onPress={handleShowModal} />
+      <ReadingInput
+        modalVisible={showModal}
+        textEntered={textEntered}
+        onChangeText={handleChangeText}
+        onPress={handleAddReading}
+        onHideModal={handleHideModal} />
+      <ReadingList
+        readings={readings}
+        onDeleteReading={handleDeleteReading} />
     </View>
   );
 }
@@ -49,27 +63,4 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 50,
   },
-  inputContainer: {
-    justifyContent: 'center'
-  },
-  textInput: {
-    width: '100%',
-    marginRight: 8,
-    marginVertical: 15,
-    padding: 8,
-    borderWidth: 1,
-    borderColor: "#CCCCCC"
-  },
-  buttonInput: {
-    width: '60%',
-    alignSelf: 'flex-end'
-  },
-  readingItem: {
-    margin: 12,
-    padding: 8,
-    borderRadius: 6,
-    backgroundColor: "#206B21",
-    color: "#FFF"
-  }
-
 });
