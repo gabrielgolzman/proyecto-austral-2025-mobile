@@ -32,7 +32,7 @@ const ReadingInput = ({
     )
 }
 
-export default ReadingInput
+export default ReadingInput;
 
 const styles = StyleSheet.create({
     inputContainer: {

@@ -1,66 +1,52 @@
-import { useState } from 'react';
-import { StyleSheet, View, Alert, Button } from 'react-native';
-import ReadingList from './components/readings/readingList/ReadingList';
-import ReadingInput from './components/readings/readingInput/ReadingInput';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"
+import BookList from './screens/bookList/BookList';
+import MyBooks from './screens/myBooks/MyBooks';
+import Profile from './screens/profile/Profile';
+import BottomBarIcon from './components/shared/bottomBarIcon/BottomBarIcon';
+
+const Tab = createBottomTabNavigator();
 
 const App = () => {
-  const [textEntered, setTextEntered] = useState('');
-  const [readings, setReadings] = useState([]);
-  const [showModal, setShowModal] = useState(false);
-
-  const handleChangeText = (text) => {
-    setTextEntered(text)
-  }
-
-  const handleShowModal = () => {
-    setShowModal(true)
-  }
-
-  const handleHideModal = () => {
-    setShowModal(false)
-  }
-
-  const handleAddReading = () => {
-    if (!textEntered.length) {
-      Alert.alert("La lectura no puede ser vacía")
-      return;
-    }
-
-    setReadings((prevReadings) => [
-      {
-        id: `${textEntered}${Math.random()}`,
-        text: textEntered
-      },
-      ...prevReadings])
-    setTextEntered('')
-    setShowModal(false);
-  }
-
-  const handleDeleteReading = (id) => {
-    setReadings(prevReadings => prevReadings.filter(pr => pr.id !== id));
-  }
 
   return (
-    <View style={styles.container}>
-      <Button title='Mostrar modal' onPress={handleShowModal} />
-      <ReadingInput
-        modalVisible={showModal}
-        textEntered={textEntered}
-        onChangeText={handleChangeText}
-        onPress={handleAddReading}
-        onHideModal={handleHideModal} />
-      <ReadingList
-        readings={readings}
-        onDeleteReading={handleDeleteReading} />
-    </View>
-  );
+  <NavigationContainer>
+    <Tab.Navigator screenOptions={{
+      headerShown: false,
+      sceneStyle: {
+        paddingTop: 60
+      },
+      tabBarActiveTintColor: '#177F10',
+      tabBarInactiveTintColor: '#CCCCCC'
+    }}>
+      <Tab.Screen 
+      name='bookList' 
+      component={BookList}
+      options={{
+        tabBarLabel: "Books",
+        tabBarIcon: ({ focused }) => <BottomBarIcon name='book' focused={focused} />
+      }} />
+      <Tab.Screen 
+      name='myBooks' 
+      component={MyBooks} 
+      options={{
+        tabBarLabel: "My Books",
+        tabBarIcon: ({ focused }) => <BottomBarIcon name='library' focused={focused} />
+      }}/>
+      <Tab.Screen 
+      name='profile' 
+      component={Profile} 
+        options={{
+        tabBarLabel: "Profile",
+        tabBarIcon: ({ focused }) => <BottomBarIcon name='person' focused={focused} />
+      }}/>
+    </Tab.Navigator>
+  </NavigationContainer>
+  )
+
+  
 }
 
 export default App;
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 50,
-  },
-});
+
